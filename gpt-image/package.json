@@ -1,0 +1,22 @@
+{
+  "name": "gpt-image",
+  "version": "0.1.0",
+  "description": "Generate and edit images with OpenAI's gpt-image-2, using an API key or a ChatGPT subscription (OAuth)",
+  "type": "module",
+  "bin": {
+    "gpt-image": "src/cli.ts"
+  },
+  "files": [
+    "src"
+  ],
+  "engines": {
+    "bun": ">=1.0.0"
+  },
+  "keywords": [
+    "openai",
+    "gpt-image-2",
+    "image-generation",
+    "cli"
+  ],
+  "license": "MIT"
+}
