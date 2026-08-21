@@ -1,7 +1,7 @@
 {
   "name": "gpt-image",
   "version": "0.1.0",
-  "description": "Generate and edit images with OpenAI's gpt-image-2, using an API key or a ChatGPT subscription (OAuth)",
+  "description": "Generate and edit images with gpt-image-2 using OpenAI or Atlas Cloud",
   "type": "module",
   "bin": {
     "gpt-image": "src/cli.ts"
@@ -14,6 +14,7 @@
   },
   "keywords": [
     "openai",
+    "atlas-cloud",
     "gpt-image-2",
     "image-generation",
     "cli"

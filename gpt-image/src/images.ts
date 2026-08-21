@@ -1,6 +1,7 @@
 import { existsSync, writeFileSync } from "node:fs"
 import { basename, extname } from "node:path"
 import { API_BASE, CliError, MODEL, loadOauthTokens, oauthRequest, post } from "./auth.ts"
+import { atlasEdit, atlasGenerate } from "./atlas.ts"
 
 export type ImageOptions = {
   output: string
@@ -9,6 +10,7 @@ export type ImageOptions = {
   n: number
   format: "png" | "jpeg" | "webp"
   compression?: number
+  provider: "openai" | "atlas"
   oauth: boolean
 }
 
@@ -71,6 +73,10 @@ function saveImages(result: any, output: string, format: string): void {
 }
 
 export async function generate(prompt: string, opts: ImageOptions): Promise<void> {
+  if (opts.provider === "atlas") {
+    await atlasGenerate(prompt, opts)
+    return
+  }
   let result: any
   if (useOauth(opts)) {
     checkOauthSupported(opts)
@@ -87,6 +93,10 @@ export async function generate(prompt: string, opts: ImageOptions): Promise<void
 export async function edit(prompt: string, images: string[], mask: string | undefined, opts: ImageOptions): Promise<void> {
   for (const path of [...images, ...(mask ? [mask] : [])]) {
     if (!existsSync(path)) throw new CliError(`File not found: ${path}`)
+  }
+  if (opts.provider === "atlas") {
+    await atlasEdit(prompt, images, mask, opts)
+    return
   }
   let result: any
   if (useOauth(opts)) {
