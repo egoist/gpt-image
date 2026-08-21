@@ -1,20 +1,23 @@
 ---
 name: gpt-image
-description: Generate or edit images with OpenAI's gpt-image-2 model via the gpt-image CLI. Use this skill whenever the user wants to create any kind of image — artwork, illustrations, logos, icons, photos, banners, diagrams-as-art, wallpapers, product mockups — or wants to edit, retouch, restyle, combine, or add/remove things from an existing image, even if they don't name the model. Trigger on phrases like "generate an image", "make a picture of", "draw", "create a logo", "edit this photo", "remove the background object", "change the style of this image".
+description: Generate or edit images with the gpt-image-2 model via the gpt-image CLI, using OpenAI or Atlas Cloud. Use this skill whenever the user wants to create any kind of image — artwork, illustrations, logos, icons, photos, banners, diagrams-as-art, wallpapers, product mockups — or wants to edit, retouch, restyle, combine, or add/remove things from an existing image, even if they don't name the model. Trigger on phrases like "generate an image", "make a picture of", "draw", "create a logo", "edit this photo", "remove the background object", "change the style of this image".
 ---
 
 # GPT Image (gpt-image-2)
 
-Generate and edit images with OpenAI's `gpt-image-2` model using the `gpt-image` CLI, invoked as `bunx gpt-image ...` (requires Bun; `bunx` fetches the package automatically).
+Generate and edit images with `gpt-image-2` using the `gpt-image` CLI, invoked as `bunx gpt-image ...` (requires Bun; `bunx` fetches the package automatically).
 
 ## Authentication
 
-The CLI supports two auth modes and picks one automatically:
+The CLI supports OpenAI auth by default and an explicit Atlas Cloud provider:
 
 1. **API key** (preferred when present): `OPENAI_API_KEY` env var — Bun also auto-loads a `.env` file from the working directory. Bills per image (~$0.01–0.25). Custom endpoints (proxies, OpenAI-compatible providers): set `OPENAI_BASE_URL`; defaults to `https://api.openai.com/v1`.
 2. **ChatGPT subscription (OAuth)**: uses the user's ChatGPT plan quota instead of API billing. Tokens come from a prior `bunx gpt-image login` (saved to `~/.config/gpt-image/auth.json`) or an existing Codex CLI login (`~/.codex/auth.json`). Tokens auto-refresh.
+3. **Atlas Cloud API key**: set `ATLASCLOUD_API_KEY` and pass `--provider atlas`. This uses Atlas Cloud's asynchronous `gpt-image-2` generation/edit routes and polls the returned prediction until completion.
 
 If neither is configured, the CLI exits with a clear error listing both options — relay it and let the user choose. The `login` command opens a browser for the user to sign in themselves; never run it unprompted, and pass `--oauth` on generate/edit to force OAuth when an API key is also set.
+
+Atlas mode is always explicit so existing OpenAI/OAuth behavior is unchanged. It supports one image per request, PNG/JPEG output, and up to 10 edit inputs. Do not use `-n` above 1, `--mask`, WebP, `--compression`, or `--oauth` with `--provider atlas`.
 
 **OAuth mode limitations** (the ChatGPT backend doesn't support these — the CLI rejects them with a clear error): `--mask`, `--format jpeg/webp`, `--compression`; at most 5 reference images on edits. It's also an unofficial route (the same one Codex CLI uses) and could stop working if OpenAI changes it — if OAuth requests start failing with odd errors, suggest the API-key mode.
 
@@ -35,6 +38,10 @@ bunx gpt-image generate "a watercolor red fox in snowy forest" -o fox.png
 # High-quality landscape banner
 bunx gpt-image generate "minimalist hero banner for a coffee brand" \
   -o banner.png --size 1536x1024 --quality high
+
+# Same model through Atlas Cloud
+bunx gpt-image generate "minimalist hero banner for a coffee brand" \
+  -o banner.png --size 1536x1024 --quality high --provider atlas
 
 # Three quick draft variations as jpeg (API-key mode)
 bunx gpt-image generate "flat vector cat logo" \
@@ -75,6 +82,7 @@ bunx gpt-image edit "gift basket containing all these items" \
 | `-n` | 1–10 | Number of images; multi-image outputs get `-1`, `-2`… suffixes |
 | `--format` | `png` (default) / `jpeg` / `webp` | Use jpeg/webp for smaller files (API-key mode only) |
 | `--compression` | 0–100 | jpeg/webp only (API-key mode) |
+| `--provider` | `openai` (default) / `atlas` | Atlas requires `ATLASCLOUD_API_KEY` |
 | `--oauth` | flag | Force ChatGPT-subscription OAuth even when `OPENAI_API_KEY` is set |
 
 ## Model constraints to keep in mind

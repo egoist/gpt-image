@@ -2,10 +2,11 @@
 
 Generate and edit images with OpenAI's **gpt-image-2** model — from your terminal, or automatically from [Claude Code](https://claude.com/claude-code) via an Agent Skill.
 
-Works with either:
+Works with:
 
 - an **OpenAI API key** (pay per image), or
 - your **ChatGPT subscription** (Plus/Pro/Team) via OAuth — no API key, uses your plan's quota.
+- an **Atlas Cloud API key** via the optional Atlas provider.
 
 This repo contains two pieces:
 
@@ -28,6 +29,11 @@ bunx gpt-image login
 
 # Generate
 bunx gpt-image generate "a watercolor red fox in a snowy forest" -o fox.png
+
+# Or route the same gpt-image-2 request through Atlas Cloud
+export ATLASCLOUD_API_KEY=your-key
+bunx gpt-image generate "a watercolor red fox in a snowy forest" \
+  -o fox.png --provider atlas
 
 # Edit
 bunx gpt-image edit "make the sky a dramatic sunset" -i photo.jpg -o sunset.png
@@ -52,6 +58,7 @@ gpt-image edit "<prompt>" -i in.png -o out.png   Edit / combine images
 -n <count>                Number of images (1–10)
     --format <fmt>        png | jpeg | webp            (API-key mode only for jpeg/webp)
     --compression <0-100> jpeg/webp compression        (API-key mode only)
+    --provider <name>     openai | atlas (default: openai)
     --oauth               Force ChatGPT OAuth even if OPENAI_API_KEY is set
 -i, --image <path>        Edit input; repeat for multiple references (first = base)
     --mask <path>         Alpha-channel PNG; transparent areas get edited (API-key mode only)
@@ -64,6 +71,8 @@ Common sizes: `1024x1024`, `1536x1024` (landscape), `1024x1536` (portrait), `204
 **API key** — set `OPENAI_API_KEY` as an env var or in a `.env` file in your working directory (Bun loads it automatically). Set `OPENAI_BASE_URL` to use a proxy or any OpenAI-compatible provider. When both an API key and an OAuth session exist, the API key wins; pass `--oauth` to override.
 
 **ChatGPT subscription** — `gpt-image login` runs the same OAuth flow as OpenAI's Codex CLI and stores tokens in `~/.config/gpt-image/auth.json` (auto-refreshed). If you already use Codex CLI, its login at `~/.codex/auth.json` is picked up automatically.
+
+**Atlas Cloud** — set `ATLASCLOUD_API_KEY` and pass `--provider atlas`. The CLI submits the matching `openai/gpt-image-2/text-to-image` or `openai/gpt-image-2/edit` model, then polls the asynchronous prediction until it completes. Atlas mode supports one image per request, PNG/JPEG output, and up to 10 edit inputs; it does not support masks, WebP, compression, or `--oauth`.
 
 Heads-up on OAuth mode:
 
